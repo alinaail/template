@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+
+class AnnouncementController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $announcements = Announcement::latest()->paginate(10);
+        return view('admin.announcements.index', compact('announcements'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('admin.announcements.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'icon' => 'required|string|max:255',
+            'color' => 'required|string|max:255',
+            'link_text' => 'nullable|string|max:255',
+            'link_url' => 'nullable|url',
+            'announcement_date' => 'required|date',
+            'is_active' => 'boolean',
+        ]);
+
+        $validated['is_active'] = $request->has('is_active');
+
+        Announcement::create($validated);
+
+        return Redirect::route('announcements.index')
+            ->with('success', 'Announcement created successfully.');
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Announcement $announcement)
+    {
+        return view('admin.announcements.show', compact('announcement'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Announcement $announcement)
+    {
+        return view('admin.announcements.edit', compact('announcement'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Announcement $announcement)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'icon' => 'required|string|max:255',
+            'color' => 'required|string|max:255',
+            'link_text' => 'nullable|string|max:255',
+            'link_url' => 'nullable|url',
+            'announcement_date' => 'required|date',
+            'is_active' => 'boolean',
+        ]);
+
+        $validated['is_active'] = $request->has('is_active');
+
+        $announcement->update($validated);
+
+        return Redirect::route('announcements.index')
+            ->with('success', 'Announcement updated successfully.');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Announcement $announcement)
+    {
+        $announcement->delete();
+
+        return Redirect::route('announcements.index')
+            ->with('success', 'Announcement deleted successfully.');
+    }
+}
